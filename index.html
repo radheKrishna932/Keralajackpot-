@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Jackpot - Official Result</title>
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.0/firebase-database-compat.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; text-align: center; margin: 0; }
+        .header { background: #1b5e20; color: white; padding: 25px; font-size: 28px; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .container { margin: 30px auto; width: 90%; max-width: 400px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        h2 { color: #333; margin-bottom: 20px; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border: 2px solid #eee; border-radius: 8px; font-size: 16px; }
+        button { width: 100%; padding: 12px; background: #2e7d32; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        button:hover { background: #1b5e20; }
+        #res { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-weight: bold; font-size: 18px; }
+        .win { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .lose { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .admin-btn { font-size: 12px; color: #bbb; text-decoration: none; margin-top: 40px; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="header">KERALA JACKPOT</div>
+
+<div class="container" id="userBox">
+    <h2>Result Check Karein</h2>
+    <input type="text" id="ticketInput" placeholder="Ticket Number (e.g. KJ-5555)">
+    <button onclick="checkResult()">SEARCH RESULT</button>
+    <div id="res"></div>
+    <a href="#" class="admin-btn" onclick="showAdmin()">Owner Login</a>
+</div>
+
+<div class="container" id="adminBox" style="display:none;">
+    <h2>Owner Dashboard</h2>
+    <input type="password" id="adminPass" placeholder="Enter Admin Password">
+    <button onclick="verifyAdmin()">Login</button>
+    
+    <div id="controls" style="display:none; margin-top:20px; border-top: 2px solid #eee; padding-top: 20px;">
+        <p style="font-weight:bold; color:red;">Live Winner Update Karein:</p>
+        <input type="text" id="newWin" placeholder="New Winning Number">
+        <button onclick="saveToFirebase()" style="background:#007bff;">UPDATE NOW</button>
+    </div>
+    <br>
+    <button onclick="location.reload()" style="background:#6c757d;">Back to Home</button>
+</div>
+
+<script>
+    // --- AAPKI FIREBASE CONFIG ---
+    const firebaseConfig = {
+        apiKey: "AIzaSyAjVc6eLaRwSwwM5tWl1rD1wtH9lcXERjI",
+        authDomain: "keralajackpot-1ba2a.firebaseapp.com",
+        databaseURL: "https://keralajackpot-1ba2a-default-rtdb.firebaseio.com",
+        projectId: "keralajackpot-1ba2a",
+        storageBucket: "keralajackpot-1ba2a.firebasestorage.app",
+        messagingSenderId: "48350872870",
+        appId: "1:48350872870:web:a1cb9f19a47a2a7fb0ede7",
+        measurementId: "G-7CEBC4FV26"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const secretPass = "@dywnebravo9320";
+
+    // Function: Result Check
+    function checkResult() {
+        let input = document.getElementById('ticketInput').value.trim().toUpperCase();
+        let resDiv = document.getElementById('res');
+        
+        if(!input) { alert("Ticket number daalein!"); return; }
+
+        db.ref('currentWinner').once('value', (snapshot) => {
+            let winNum = snapshot.val();
+            resDiv.style.display = "block";
+            
+            if(winNum && input === winNum.toUpperCase()) {
+                resDiv.className = "res win";
+                resDiv.innerHTML = "CONGRATS! Ticket " + input + " Winner Hai! 🏆";
+            } else {
+                resDiv.className = "res lose";
+                resDiv.innerHTML = "Sorry, No Match Found.";
+            }
+        });
+    }
+
+    // Admin Functions
+    function showAdmin() {
+        document.getElementById('userBox').style.display = "none";
+        document.getElementById('adminBox').style.display = "block";
+    }
+
+    function verifyAdmin() {
+        if(document.getElementById('adminPass').value === secretPass) {
+            document.getElementById('controls').style.display = "block";
+            alert("Owner Access Granted!");
+        } else { alert("Galat Password!"); }
+    }
+
+    function saveToFirebase() {
+        let newNum = document.getElementById('newWin').value.trim().toUpperCase();
+        if(newNum) {
+            db.ref('/').update({ currentWinner: newNum })
+            .then(() => { 
+                alert("Live Result Badal Gaya: " + newNum); 
+                location.reload(); 
+            });
+        }
+    }
+</script>
+
+</body>
+</html>
